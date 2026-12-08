@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MNQ 反应训练</title>
+<style>
+:root{--bg:#0b0d10;--panel:#14171c;--line:#2a2f38;--text:#e6e8eb;--muted:#8b93a1;--green:#3fb950;--red:#f05252;--yellow:#e3b341;--accent:#3b82f6;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--line);background:#0f1216}
+.brand{font-weight:700;font-size:16px}
+.brand small{color:var(--muted);font-weight:400;font-size:12px;margin-left:10px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:none;border:1px solid var(--line);color:var(--muted);padding:6px 14px;border-radius:6px;font-size:14px;cursor:pointer}
+nav button:hover{color:var(--text)}
+nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:16px;max-width:1320px;margin:0 auto}
+@media(max-width:920px){main{grid-template-columns:1fr}}
+#stage{background:#000;border:1px solid var(--line);border-radius:8px;min-height:480px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#stage svg{width:100%;height:auto;display:block}
+#stage.tapemode{align-items:flex-start}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+#q{font-size:17px;line-height:1.6;min-height:54px}
+.px{font-family:var(--mono);font-weight:700}
+.g{color:var(--green)}.r{color:var(--red)}.muted{color:var(--muted)}
+.dir{display:inline-block;padding:1px 8px;border-radius:4px;font-weight:700;font-size:14px;margin-right:6px}
+.dir.long{background:#1f6f35}.dir.short{background:#9b2226}
+.ansrow{display:flex;gap:8px;margin-top:10px}
+#ans{flex:1;min-width:0;font:700 28px var(--mono);background:#07090b;color:var(--text);border:2px solid var(--line);border-radius:6px;padding:6px 12px}
+#ans:focus{outline:none;border-color:var(--accent)}
+#ans.ok{border-color:var(--green)}#ans.bad{border-color:var(--red)}
+#ans.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:0 16px;font-size:15px;cursor:pointer}
+.btn.ghost{background:#232832;color:var(--text)}
+.trow{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+#timer{font:700 30px var(--mono)}
+#sp{margin-top:8px;font-family:var(--mono);color:var(--yellow)}
+#bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:6px}
+#bar i{display:block;height:100%;width:0;background:var(--yellow)}
+#fb{margin-top:10px;min-height:40px}
+.fbh{font-size:20px;font-weight:700}
+.fbh .ok{color:var(--green)}.fbh .bad{color:var(--red)}
+.steps{margin-top:8px;font-family:var(--mono);font-size:13px;color:#b9c0cc;background:#0d1014;border-radius:6px;padding:8px 10px;line-height:1.7}
+.steps b{color:#fff}
+.sessh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{font:11px var(--mono);padding:2px 5px;border-radius:3px}
+.chip.ok{background:#173b22;color:#7ee2a0}.chip.bad{background:#4a1618;color:#ff9a9a}
+.set{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.set label{color:var(--muted);font-size:13px}
+.set select{background:#0d1014;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:4px 6px;font-size:13px;width:100%}
+.hint{color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.6}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;font-size:13px;padding:0}
+.keys{color:var(--muted);font-size:12px}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-radius:3px;padding:0 4px;background:#0d1014}
+.tl{display:flex;flex-direction:column;gap:22px;padding:30px}
+.tlrow{display:flex;align-items:baseline;gap:22px}
+.tln{min-width:110px;text-align:right;font-size:18px;color:var(--muted)}
+.tlp{font:700 46px var(--mono)}
+.tapewrap{position:relative;width:100%;max-width:480px;margin:0 auto;background:#0a0a0a;min-height:480px}
+.tapehead{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px;color:var(--muted);background:#15181c;flex-wrap:wrap}
+.tapehead b{color:var(--text)}
+table.tape{width:100%;border-collapse:separate;border-spacing:0 2px;font:15px var(--mono)}
+table.tape th{font:500 11px var(--mono);color:var(--muted);text-align:right;padding:4px 10px}
+table.tape td{padding:3px 10px;text-align:right;color:#fff}
+table.tape th:first-child,table.tape td:first-child{text-align:left}
+tr.b td{background:#2b9a46}tr.s td{background:#cc3038}
+tr.dim td{opacity:.22}
+tr.hit td{box-shadow:inset 0 2px 0 #ffd43b,inset 0 -2px 0 #ffd43b}
+.cover{position:absolute;inset:0;background:rgba(5,6,8,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:22px;gap:10px;padding:20px}
+.cover small{font-size:14px;color:var(--muted)}
+.sprintres{text-align:center;font-size:18px;line-height:1.8;padding:30px}
+.sprintres .big{font:700 110px/1.1 var(--mono);color:var(--yellow)}
+#statsView{max-width:1100px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.sth{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sth h3{margin:0 0 8px}
+.sth select{background:#0d1014;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
+h4{margin:14px 0 6px;color:var(--muted);font-weight:600}
+table.st{width:100%;border-collapse:collapse;font-size:13px}
+table.st th,table.st td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.st th{color:var(--muted);font-weight:500}
+table.st th:first-child,table.st td:first-child{text-align:left}
+table.st td{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MNQ 反应训练<small>1 tick = 0.25 pt = $0.50 · 1 pt = $2 / 手</small></div>
+  <nav id="nav">
+    <button data-k="dist">② 点数距离</button>
+    <button data-k="rr">③ 盈亏比</button>
+    <button data-k="tape">① Tape 估量</button>
+    <button data-k="stats">统计</button>
+  </nav>
+</header>
+<main id="drillView">
+  <section id="stage"></section>
+  <aside class="side">
+    <div class="card">
+      <div id="q"></div>
+      <div class="ansrow"><input id="ans" autocomplete="off" spellcheck="false"><button class="btn" id="go">确定</button></div>
+      <div class="trow"><button class="btn ghost" id="skip" style="padding:6px 12px">跳过</button><div id="timer">0.00s</div></div>
+      <div id="bar" hidden><i></i></div>
+      <div id="sp" hidden></div>
+      <div id="fb"></div>
+    </div>
+    <div class="card" id="sess"></div>
+    <div class="card"><div class="set" id="set"></div><div class="hint" id="hint"></div></div>
+    <div class="keys"><kbd>Enter</kbd> 确定 / 下一题 · <kbd>Esc</kbd> 跳过 · 看解析时直接敲数字也会进入下一题</div>
+  </aside>
+</main>
+<section id="statsView" hidden></section>
+<script>
+'use strict';
+/* ---------------- utils ---------------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const rint=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const snap=(x,g)=>Math.round(x/g)*g;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const r2=x=>Math.round(x*100)/100;
+const fmt=p=>r2(p).toFixed(2);
+const n2=x=>{const r=r2(x);return Number.isInteger(r)?String(r):r.toFixed(2)};
+const pad=(x,n=2)=>String(x).padStart(n,'0');
+const sgn=x=>(x>0?'+':x<0?'−':'±')+n2(Math.abs(x));
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const median=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const secs=ms=>Number.isFinite(ms)?(ms/1000).toFixed(2)+'s':'—';
+const pct=x=>Number.isFinite(x)?Math.round(x*100)+'%':'—';
+const dayKey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtT=ms=>`${pad(Math.floor(ms/3600000))}:${pad(Math.floor(ms/60000)%60)}:${pad(Math.floor(ms/1000)%60)}.${pad(ms%1000,3)}`;
+const tail=x=>pad(((Math.round(x)%100)+100)%100);
+const store={
+  get(k,d){try{const v=localStorage.getItem('mnqdrill.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('mnqdrill.'+k,JSON.stringify(v))}catch(e){}}
+};
+const COL={g:'#2b9a46',r:'#e5484d',b:'#3b82f6',y:'#e3b341'};
+const SPRINT_MS=60000;
+
+/* ---------------- chart ---------------- */
+function candlesSVG(lo,hi,Y,w){
+  const n=40,cw=w/n,span=hi-lo,sig=span*.035;
+  let c=lo+span*rnd(.25,.75),s='';
+  for(let i=0;i<n;i++){
+    const o=c;
+    c=clamp(o+gauss()*sig+(lo+span/2-o)*.05,lo+span*.02,hi-span*.02);
+    const h=Math.min(hi,Math.max(o,c)+Math.abs(gauss())*sig*.7),l=Math.max(lo,Math.min(o,c)-Math.abs(gauss())*sig*.7);
+    const x=r2((i+.5)*cw),col=c>=o?COL.g:COL.r,yt=Y(Math.max(o,c));
+    s+=`<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${col}"/><rect x="${r2(x-cw*.33)}" width="${r2(cw*.66)}" y="${yt}" height="${r2(Math.max(1,Y(Math.min(o,c))-yt))}" fill="${col}"/>`;
+  }
+  return `<g opacity=".26">${s}</g>`;
+}
+function chartSVG(levels,o={}){
+  const W=640,H=470,AX=100,PW=W-AX,PT=14,PB=14;
+  const ps=levels.map(l=>l.p),lo=Math.min(...ps),hi=Math.max(...ps),span=Math.max(hi-lo,3);
+  const pTop=hi+span*rnd(.12,.45),pBot=lo-span*rnd(.12,.45);
+  const Y=p=>Math.round((PT+(pTop-p)/(pTop-pBot)*(H-PT-PB))*10)/10;
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${COL.y}"/></marker></defs>`;
+  const step=[.5,1,2,2.5,5,10,20,25,50,100,200,250,500].find(x=>(pTop-pBot)/x<=8)||1000;
+  for(let g=Math.ceil(pBot/step)*step;g<=pTop;g+=step){
+    const y=Y(g);
+    s+=`<line x1="0" x2="${PW}" y1="${y}" y2="${y}" stroke="#1a1e25"/><text x="${W-8}" y="${y+4}" text-anchor="end" fill="#5f6775" font-size="13">${fmt(g)}</text>`;
+  }
+  s+=candlesSVG(pBot,pTop,Y,PW*.8);
+  (o.zones||[]).forEach(z=>{const y1=Y(Math.max(z.a,z.b)),y2=Y(Math.min(z.a,z.b));s+=`<rect x="${PW*.5}" width="${PW*.5}" y="${y1}" height="${r2(y2-y1)}" fill="${z.c}" opacity=".2"/>`});
+  s+=`<line x1="${PW}" x2="${PW}" y1="0" y2="${H}" stroke="#2a2f38"/>`;
+  const L=levels.map(l=>({...l,y:Y(l.p)})).sort((a,b)=>a.y-b.y);
+  L.forEach((l,i)=>{l.ty=i&&l.y-L[i-1].ty<26?L[i-1].ty+26:l.y});
+  L.forEach(l=>{
+    const tc=l.col===COL.y?'#111':'#fff';
+    s+=`<line x1="0" x2="${PW}" y1="${l.y}" y2="${l.y}" stroke="${l.col}" stroke-width="1.6"${l.unknown?' stroke-dasharray="6 5"':''}/>`;
+    if(l.name)s+=`<text x="8" y="${l.y<24?l.y+18:l.y-7}" fill="${l.col}" font-size="15" font-weight="600">${l.name}</text>`;
+    s+=`<rect x="${PW+3}" y="${l.ty-12}" width="${AX-6}" height="24" rx="3" fill="${l.col}"/><text x="${PW+AX/2}" y="${l.ty+5.5}" text-anchor="middle" fill="${tc}" font-size="15" font-weight="700">${l.unknown?'?':fmt(l.p)}</text>`;
+  });
+  if(o.arrow){
+    const x=PW*.7,y1=Y(o.arrow.from),y2=Y(o.arrow.to);
+    s+=`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="${COL.y}" stroke-width="2.2" marker-end="url(#ah)"/><text x="${x+12}" y="${r2((y1+y2)/2+6)}" fill="${COL.y}" font-size="18" font-weight="700">${o.arrow.text}</text>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" font-family="ui-monospace,Menlo,monospace">${s}</svg>`;
+}
+function textLevels(items){
+  return `<div class=tl>${items.map(l=>`<div class=tlrow><span class=tln style="color:${l.col}">${l.name}</span><span class=tlp>${l.txt??fmt(l.p)}</span></div>`).join('')}</div>`;
+}
+
+/* ---------------- generators ---------------- */
+const LEVEL_NAMES=[['阻力','支撑'],['PDH','PDL'],['ONH','ONL'],['目标','入场'],['入场','止损'],['VAH','VAL'],['日高','日低'],['现价','VWAP'],['现价','关键位'],['IBH','IBL']];
+const REV_UP=[['入场','目标'],['现价','阻力'],['空单入场','止损'],['支撑','反弹目标']];
+const REV_DN=[['入场','止损'],['现价','支撑'],['空单入场','目标'],['阻力','回落目标']];
+
+function genDist(lvl){
+  const g=lvl===1?.5:.25;
+  const logU=(a,b)=>snap(Math.exp(rnd(Math.log(a),Math.log(b))),.25);   // intraday distances skew small
+  const d=lvl===1?rint(6,100)*.5:lvl===2?logU(5,150):logU(20,600);
+  let lo;
+  if(lvl>1&&Math.random()<.45){            // straddle a round hundred (or thousand)
+    const H=lvl===3&&Math.random()<.3?pick([26000,27000]):rint(256,273)*100;
+    lo=snap(H-rnd(.1,.9)*d,g);
+    if(!(lo<H&&lo+d>H))lo=H-g;
+  } else lo=snap(rnd(25600,27300),g);
+  return {lo,hi:lo+d,d};
+}
+// "bridge" through round numbers: lo -> next round -> ... -> hi
+function bridge(lo,hi){
+  const u=Math.floor(lo/100)!==Math.floor(hi/100)?100:10;
+  const a=Math.ceil(lo/u)*u,b=Math.floor(hi/u)*u;
+  if(a>b)return [[lo,hi]];
+  const st=[];
+  if(a>lo)st.push([lo,a]);
+  if(b>a)st.push([a,b]);
+  if(hi>b)st.push([b,hi]);
+  return st;
+}
+function genRR(lvl){
+  const dir=Math.random()<.5?1:-1;
+  let risk,reward;
+  if(lvl===1){risk=pick([4,5,6,8,10,12,15,20,25,30]);reward=snap(risk*pick([.5,1,1.5,2,2.5,3,4,5]),.25)}
+  else if(lvl===2){risk=rint(20,120)*.25;reward=Math.max(1,snap(risk*rnd(.5,4),.25))}
+  else{risk=rint(24,240)*.25;reward=Math.max(1,snap(risk*rnd(.3,6),.25))}
+  const entry=snap(rnd(25600,27300),lvl===1?.5:.25);
+  return {dir,risk,reward,R:reward/risk,entry,stop:entry-dir*risk,target:entry+dir*reward};
+}
+// synthetic time & sales (chronological), prints already >= volume filter
+function genTape(n,filt=15){
+  const center=snap(rnd(25800,27200),.25);
+  let mid=center+snap(gauss()*6,.25),t=(9*3600+31*60+rint(0,6*3600))*1000+rint(0,999),side=Math.random()<.5?1:-1,last=null;
+  const rows=[];
+  while(rows.length<n){
+    t+=Math.random()<.2?rint(1,40):Math.round(-Math.log(1-Math.random())*1600)+1;
+    if(Math.random()<.35)side=-side;
+    mid=clamp(mid+snap(gauss()*5.5+(center-mid)*.06,.25),center-32,center+32);
+    const k=Math.random()<.22?rint(2,8):1;          // k>1 = sweep through several levels in the same ms
+    let p=mid;
+    for(let j=0;j<k&&rows.length<n;j++){
+      if(j&&Math.random()<.25)t+=1;
+      const size=Math.random()<.07?rint(40,160):filt+Math.floor(-Math.log(1-Math.random())*6);
+      const same=last&&last.p===p&&last.side===side;
+      const acc=same?last.acc+size+(Math.random()<.3?rint(1,40):0):size+(Math.random()<.12?rint(3,90):0);
+      rows.push(last={t,p,side,size,acc});
+      p+=side*.25*rint(1,2);
+    }
+    if(k>1)mid=clamp(p,center-32,center+32);
+  }
+  return rows;
+}
+function makeTape(c){
+  const n=+c.rows,kinds={mix:['buy','sell','total'],buy:['buy'],sell:['sell'],total:['total'],delta:['buy','sell','total','delta','delta']}[c.qtype];
+  let q;
+  for(let i=0;i<150;i++){
+    const rows=genTape(n),kind=pick(kinds),w=c.width==='rand'?rint(5,20):+c.width;
+    const a=Math.floor(pick(rows).p-rnd(0,w)),b=a+w;
+    const inR=r=>r.p>=a&&r.p<=b,hit=r=>inR(r)&&(kind==='buy'?r.side>0:kind==='sell'?r.side<0:true);
+    const rin=rows.filter(inR),hits=rows.filter(hit),rb=rin.filter(r=>r.side>0),rs=rin.filter(r=>r.side<0);
+    const buy=sum(rb,r=>r.size),sell=sum(rs,r=>r.size);
+    q={rows,kind,a,b,w,inR,hit,buy,sell,nb:rb.length,ns:rs.length,hits,
+       ans:kind==='buy'?buy:kind==='sell'?sell:kind==='total'?buy+sell:buy-sell};
+    if(hits.length>=3&&rin.length<=n*.85&&(kind!=='delta'||(rb.length>=2&&rs.length>=2)))break;
+  }
+  const K={buy:'<b class=g>买盘(绿)</b> SIZE 合计',sell:'<b class=r>卖盘(红)</b> SIZE 合计',total:'<b>总成交(买+卖)</b> SIZE 合计',delta:'<b>Delta = 买 − 卖</b>（可为负）'}[q.kind];
+  q.tol=+c.tol/100;q.neg=q.kind==='delta';q.live=c.mode==='live';
+  q.prompt=`<span class=px>${q.a}.00 – ${q.b}.00</span>（含边界，尾数 <b>${tail(q.a)}–${tail(q.b)}</b>）区间内 ${K} 多少手？<div class=muted style="font-size:13px">按 SIZE 列算，不是 ACC</div>`;
+  q.short=`${tail(q.a)}–${tail(q.b)} · ${{buy:'买盘',sell:'卖盘',total:'总成交',delta:'Delta'}[q.kind]}`;
+  return q;
+}
+const rowHTML=(r,x='')=>`<tr class="${r.side>0?'b':'s'} ${x}"><td>${fmtT(r.t)}</td><td>${fmt(r.p)}</td><td>${r.size}</td><td>${r.acc}</td></tr>`;
+const tapeTable=(rows,q)=>`<table class=tape><thead><tr><th>TIMESTAMP</th><th>PRICE</th><th>SIZE</th><th>ACC.</th></tr></thead><tbody>${rows.map(r=>rowHTML(r,q?(q.hit(r)?'hit':q.inR(r)?'':'dim'):'')).join('')}</tbody></table>`;
+const tapeShell=(last,inner,extra='')=>`<div class=tapewrap><div class=tapehead><span><b>MNQZ6</b> MICRO E-MINI NASDAQ-100</span><span>LAST <b class=g id=tlast>${last}</b></span><span>VOL. FILTER <b>15</b></span></div>${inner}${extra}</div>`;
+
+/* ---------------- drills ---------------- */
+const AUTO={k:'auto',label:'答对后',opts:[['1','自动下一题'],['0','按 Enter 继续']]};
+const PACE={k:'pace',label:'节奏',opts:[['free','自由练习'],['sprint60','60 秒冲刺']]};
+const DR={};
+
+DR.dist={
+  title:'② 点数距离',target:3000,
+  hint:'方法：先跳到最近的整百/整十做“桥”，再加尾数。例：26411.50 → 26500 = 88.50，再 +100 到 26600，再 +27.50，合计 216。反推价位：先加减整数部分，最后处理 .25/.50/.75。',
+  settings:[PACE,
+    {k:'mode',label:'题型',opts:[['dist','两点距离'],['rev','反推价位 (点位 ± pt)'],['mix','混合']]},
+    {k:'level',label:'难度',opts:[['1','L1 · 3–50pt，只有 .00/.50'],['2','L2 · 5–150pt，含 .25/.75'],['3','L3 · 20–600pt，常跨整百/千']]},
+    {k:'view',label:'显示',opts:[['chart','图表 (价格标签)'],['text','纯文字']]},
+    {k:'unit',label:'距离单位',opts:[['pt','点数 pt'],['usd','美元 / 1手 ($2/pt)'],['tick','ticks (×4)']]},
+    {k:'tol',label:'容差',opts:[['0','精确'],['0.25','±0.25 pt'],['0.5','±0.5 pt'],['1','±1 pt'],['2','±2 pt']]},
+    {k:'limit',label:'每题限时',opts:[['0','不限'],['3','3 秒'],['5','5 秒'],['8','8 秒']]},
+    AUTO],
+  defaults:{pace:'free',mode:'dist',level:'2',view:'chart',unit:'pt',tol:'0',limit:'0',auto:'1'},
+  tag:(c,q)=>`L${c.level}·${q.type==='dist'?'距离':'反推'}${q.type==='dist'&&c.unit!=='pt'?'·'+c.unit:''}`,
+  make(c){
+    const lvl=+c.level,type=c.mode==='mix'?pick(['dist','rev']):c.mode,{lo,hi,d}=genDist(lvl);
+    if(type==='dist'){
+      const f={pt:1,usd:2,tick:4}[c.unit],u={pt:'pt',usd:'美元',tick:'ticks'}[c.unit];
+      const nm=pick(LEVEL_NAMES),flip=Math.random()<.5;
+      const A={p:hi,name:nm[0],col:flip?COL.r:COL.g},B={p:lo,name:nm[1],col:flip?COL.g:COL.r};
+      return {type,lo,hi,d,f,u,ans:d*f,tol:+c.tol*f,levels:[A,B],ord:shuffle([A,B]),
+        prompt:`两条线之间相距多少 <b>${u}</b>？${c.unit==='usd'?'<span class=muted>（1 手 MNQ）</span>':''}`};
+    }
+    const dir=Math.random()<.5?1:-1,[from,to]=pick(dir>0?REV_UP:REV_DN),P=dir>0?lo:hi;
+    return {type,d,dir,P,from,to,ans:dir>0?hi:lo,tol:+c.tol,
+      prompt:`${from} <span class=px>${fmt(P)}</span>，${dir>0?'<b class=g>上方</b>':'<b class=r>下方</b>'} <span class=px>${n2(d)}</span> pt 的${to}价位是？`};
+  },
+  render(q,c,st){
+    if(q.type==='dist'){st.innerHTML=c.view==='text'?textLevels(q.ord):chartSVG(q.levels);return}
+    st.innerHTML=c.view==='text'
+      ?textLevels([{name:q.from,p:q.P,col:COL.b},{name:q.dir>0?'↑ 上方':'↓ 下方',txt:n2(q.d)+' pt',col:COL.y},{name:q.to,txt:'?',col:COL.y}])
+      :chartSVG([{p:q.P,name:q.from,col:COL.b},{p:q.ans,name:q.to,col:COL.y,unknown:true}],{arrow:{from:q.P,to:q.ans,text:(q.dir>0?'+':'−')+n2(q.d)+' pt'}});
+  },
+  check(q,v){const ok=Math.abs(v-q.ans)<=q.tol+1e-9;return {ok,note:ok?'':`差 ${sgn(v-q.ans)}`}},
+  show:q=>q.type==='dist'?`${n2(q.ans)} ${q.u}`:fmt(q.ans),
+  reveal(q){
+    if(q.type==='dist'){
+      const st=bridge(q.lo,q.hi).map(([a,b])=>`${n2(a)} → ${n2(b)} = <b>${n2(b-a)}</b>`).join('<br>');
+      return `<div class=steps>${st}<br>合计 <b>${n2(q.d)} pt</b> = ${n2(q.d*4)} ticks = $${n2(q.d*2)} / 手</div>`;
+    }
+    const parts=[Math.floor(q.d/100)*100,Math.floor(q.d%100),r2(q.d%1)].filter(x=>x>0),op=q.dir>0?'+':'−';
+    let p=q.P,s='';
+    parts.forEach(x=>{const nx=p+q.dir*x;s+=`${fmt(p)} ${op} ${n2(x)} = <b>${fmt(nx)}</b><br>`;p=nx});
+    return `<div class=steps>${s}距离 ${n2(q.d)} pt = $${n2(q.d*2)} / 手</div>`;
+  }
+};
+
+DR.rr={
+  title:'③ 盈亏比',target:5000,
+  hint:'方法：先算风险 pt（入场↔止损），再看收益（入场↔目标）是风险的几倍。先取整快估，比如 31 ÷ 15 ≈ 2。盈亏平衡胜率 = 1 / (1+R)。',
+  settings:[PACE,
+    {k:'level',label:'难度',opts:[['1','L1 · 风险整数，R 整齐'],['2','L2 · 风险 5–30pt，R 任意'],['3','L3 · 风险 6–60pt，R 0.3–6']]},
+    {k:'view',label:'显示',opts:[['chart','图表 (仓位工具)'],['text','纯文字 (顺序打乱)']]},
+    {k:'tol',label:'容差',opts:[['0.05','±0.05'],['0.1','±0.1'],['0.2','±0.2']]},
+    {k:'limit',label:'每题限时',opts:[['0','不限'],['4','4 秒'],['6','6 秒'],['10','10 秒']]},
+    AUTO],
+  defaults:{pace:'free',level:'2',view:'chart',tol:'0.1',limit:'0',auto:'1'},
+  tag:c=>`L${c.level}`,
+  make(c){
+    const g=genRR(+c.level);
+    return {...g,ans:g.R,tol:+c.tol,
+      prompt:`<span class="dir ${g.dir>0?'long':'short'}">${g.dir>0?'多 LONG':'空 SHORT'}</span> 盈亏比 <b>R = 收益 ÷ 风险</b> = ？<span class=muted>（1 位小数即可）</span>`};
+  },
+  render(q,c,st){
+    const T={p:q.target,name:'目标 TP',col:COL.g},E={p:q.entry,name:'入场',col:COL.b},SL={p:q.stop,name:'止损 SL',col:COL.r};
+    st.innerHTML=c.view==='text'?textLevels(shuffle([T,E,SL])):chartSVG([T,E,SL],{zones:[{a:q.entry,b:q.target,c:COL.g},{a:q.entry,b:q.stop,c:COL.r}]});
+  },
+  check(q,v){const ok=Math.abs(v-q.ans)<=q.tol+1e-9;return {ok,note:ok?'':`差 ${sgn(r2(v-q.ans))}`}},
+  show:q=>q.ans.toFixed(2),
+  reveal(q){
+    const be=1/(1+q.R),rr=Math.round(q.reward),rk=Math.max(1,Math.round(q.risk));
+    return `<div class=steps>风险 |${fmt(q.entry)} − ${fmt(q.stop)}| = <b>${n2(q.risk)} pt</b>（$${n2(q.risk*2)} / 手）<br>收益 |${fmt(q.target)} − ${fmt(q.entry)}| = <b>${n2(q.reward)} pt</b><br>R = ${n2(q.reward)} ÷ ${n2(q.risk)} = <b>${q.R.toFixed(2)}</b> · 盈亏平衡胜率 ${(be*100).toFixed(1)}%<br>快估：${rr} ÷ ${rk} ≈ ${(rr/rk).toFixed(1)}</div>`;
+  }
+};
+
+DR.tape={
+  title:'① Tape 估量',target:c=>c.mode==='live'?8000:15000,
+  hint:'方法：先锁定区间上下边界的价格，只扫这些行。过滤后 SIZE 多在 15–30，先用“普通笔数 × 20”打底，再把 ≥40 的大单单独加上。别看 ACC 列（同价连续成交的累计，还含过滤掉的小单）。',
+  settings:[
+    {k:'mode',label:'模式',opts:[['static','静态 (整屏 tape)'],['live','实时滚动 (边看边数，结束后隐藏)']]},
+    {k:'qtype',label:'问题',opts:[['mix','买/卖/全部 混合'],['buy','只问买盘(绿)'],['sell','只问卖盘(红)'],['total','只问总成交'],['delta','混合 + Delta(买−卖)']]},
+    {k:'width',label:'区间宽度',opts:[['rand','随机 5–20pt'],['20','20pt'],['10','10pt']]},
+    {k:'rows',label:'行数',opts:[['15','15'],['25','25'],['35','35']]},
+    {k:'speed',label:'滚动速度',opts:[['2','慢 2 笔/秒'],['4','中 4 笔/秒'],['7','快 7 笔/秒']]},
+    {k:'tol',label:'容差',opts:[['5','±5%'],['10','±10%'],['20','±20%']]},
+    {k:'limit',label:'每题限时',opts:[['0','不限'],['8','8 秒'],['15','15 秒'],['25','25 秒']]},
+    AUTO],
+  defaults:{mode:'static',qtype:'mix',width:'rand',rows:'25',speed:'4',tol:'10',limit:'0',auto:'0'},
+  tag:c=>`${c.mode==='live'?'实时':'静态'}·${c.rows}行`,
+  make:makeTape,
+  render(q,c,st,done){
+    st.classList.add('tapemode');
+    if(!q.live){st.innerHTML=tapeShell(fmt(q.rows[q.rows.length-1].p),tapeTable(q.rows.slice().reverse()));return}
+    st.innerHTML=tapeShell('—',tapeTable([]),`<div class=cover id=cover><div>准备…</div><div class=px style="font-size:30px">${q.short}</div><small>开始滚动后边看边累计，滚完会隐藏</small></div>`);
+    const tb=st.querySelector('tbody'),lastEl=st.querySelector('#tlast'),cover=st.querySelector('#cover');
+    const rows=q.rows,t0=rows[0].t,span=Math.max(1,rows[rows.length-1].t-t0),sc=rows.length/+c.speed*1000/span,lead=1800;
+    S.timers.push(setTimeout(()=>{cover.hidden=true},lead-100));
+    rows.forEach(r=>S.timers.push(setTimeout(()=>{
+      tb.insertAdjacentHTML('afterbegin',rowHTML(r));
+      while(tb.rows.length>20)tb.deleteRow(-1);
+      lastEl.textContent=fmt(r.p);
+    },lead+(r.t-t0)*sc)));
+    S.timers.push(setTimeout(()=>{cover.innerHTML='<div>Tape 已隐藏</div><small>输入你的累计，Enter 确定</small>';cover.hidden=false;done()},lead+span*sc+600));
+  },
+  check(q,v){
+    const e=v-q.ans,den=q.kind==='delta'?Math.max(1,q.buy+q.sell):Math.max(1,q.ans),rel=Math.abs(e)/den;
+    return {ok:rel<=q.tol+1e-9,note:`误差 ${sgn(e)}（${(rel*100).toFixed(0)}%${q.kind==='delta'?' of 区间总量':''}）`};
+  },
+  show:q=>`${q.ans} 手`,
+  reveal(q){
+    let tip='';
+    if(q.kind!=='delta'){
+      const big=q.hits.filter(r=>r.size>=40),nn=q.hits.length-big.length,est=nn*20+sum(big,r=>r.size);
+      tip=`<br>快估：${nn} 笔 × 20${big.length?` + 大单 ${big.map(r=>r.size).join('+')}`:''} ≈ ${est} → 实际 ${q.ans}`;
+    }
+    return `<div class=steps>${q.a}–${q.b} 区间内：买 <b class=g>${q.buy}</b> 手（${q.nb} 笔）· 卖 <b class=r>${q.sell}</b> 手（${q.ns} 笔）<br>合计 <b>${q.buy+q.sell}</b> · Delta <b>${sgn(q.buy-q.sell)}</b>${tip}<br><span class=muted>黄框 = 计入的行，暗 = 区间外</span></div>`;
+  },
+  after(q,c,st){st.innerHTML=tapeShell(fmt(q.rows[q.rows.length-1].p),tapeTable(q.rows.slice().reverse(),q))}
+};
+
+/* ---------------- engine ---------------- */
+const S={drill:'dist',phase:'idle',q:null,t0:0,raf:0,timers:[],autoT:0,sprint:null,doneAt:0,sf:{}};
+const CFG={},SESS={},REC={};
+let E={};
+const $=s=>document.querySelector(s);
+const getRec=k=>REC[k]||(REC[k]=store.get('rec.'+k,[]));
+const isSprint=()=>CFG[S.drill].pace==='sprint60';
+const sprintLabel=(d,c)=>d.settings.filter(s=>!['pace','auto','limit'].includes(s.k))
+  .map(s=>(s.opts.find(o=>o[0]===c[s.k])||['',''])[1].split(/[ (（]/)[0]).join('·');
+
+function clearTimers(){S.timers.forEach(clearTimeout);S.timers=[];clearTimeout(S.autoT);cancelAnimationFrame(S.raf)}
+
+function lockInput(btn){E.ans.value='';E.ans.className='';E.ans.readOnly=true;E.ans.placeholder='';E.go.textContent=btn;E.bar.hidden=true;E.timer.textContent='';}
+
+function showReady(){
+  S.phase='ready';
+  const d=DR[S.drill],c=CFG[S.drill],label=sprintLabel(d,c);
+  const prev=store.get('sprint.'+S.drill,[]).filter(h=>h.label===label);
+  E.stage.className='';
+  E.stage.innerHTML=`<div class=sprintres><div class=muted>${d.title} · ${label}</div><div class=big>60s</div><div>能答对几题？</div><div class=muted>${prev.length?'历史最佳 '+Math.max(...prev.map(h=>h.ok))+' 题':'第一次冲刺'}</div></div>`;
+  E.q.innerHTML='⚡ 60 秒冲刺：按 <kbd>Enter</kbd> 开始';E.fb.innerHTML='';E.sp.hidden=true;
+  lockInput('开始');E.ans.focus();
+}
+function finishSprint(){
+  clearTimers();
+  const sp=S.sprint,d=DR[S.drill],c=CFG[S.drill],label=sprintLabel(d,c);
+  const hist=store.get('sprint.'+S.drill,[]),prev=hist.filter(h=>h.label===label),best=prev.length?Math.max(...prev.map(h=>h.ok)):0;
+  hist.push({ts:Date.now(),day:dayKey(),label,ok:sp.ok,n:sp.n});store.set('sprint.'+S.drill,hist);
+  const ms=median(sp.ms);
+  E.stage.className='';
+  E.stage.innerHTML=`<div class=sprintres><div class=muted>60 秒冲刺 · ${label}</div><div class=big>${sp.ok}</div><div>答对 ${sp.ok} / ${sp.n} 题 · 正确率 ${sp.n?pct(sp.ok/sp.n):'—'} · 中位 ${secs(ms)}/题</div><div class=muted>${prev.length?(sp.ok>best?'新纪录！之前最佳 '+best:'历史最佳 '+best):'第一次冲刺'}</div></div>`;
+  E.q.innerHTML='冲刺结束';E.fb.innerHTML='<div class=muted>按 Enter 再来一次</div>';E.sp.hidden=true;
+  lockInput('再来一次');
+  S.sprint=null;S.phase='done';S.doneAt=performance.now();
+}
+
+function next(start=false){
+  clearTimers();
+  const d=DR[S.drill],c=CFG[S.drill];
+  if(isSprint()){
+    if(!S.sprint){if(!start)return showReady();S.sprint={end:performance.now()+SPRINT_MS,n:0,ok:0,ms:[]}}
+    else if(performance.now()>=S.sprint.end)return finishSprint();
+  } else S.sprint=null;
+  E.sp.hidden=!S.sprint;
+  S.q=d.make(c);
+  E.stage.className='';
+  E.q.innerHTML=S.q.prompt;
+  E.fb.innerHTML='';
+  E.ans.value='';E.ans.className='';E.ans.readOnly=false;
+  E.ans.inputMode=S.q.neg?'text':'decimal';
+  E.go.textContent='确定';
+  E.bar.hidden=!+c.limit;E.fill.style.width='0';
+  d.render(S.q,c,E.stage,beginAnswer);
+  if(S.q.live){S.phase='streaming';E.ans.readOnly=true;E.ans.placeholder='先看 tape…';E.timer.textContent='—';E.timer.style.color='';E.ans.focus()}
+  else beginAnswer();
+}
+function beginAnswer(){
+  S.phase='answering';S.t0=performance.now();
+  E.ans.readOnly=false;E.ans.placeholder='输入答案 · Enter';E.ans.focus();
+  tick();
+}
+function tick(){
+  const now=performance.now(),el=now-S.t0,d=DR[S.drill],c=CFG[S.drill],lim=+c.limit*1000;
+  const tgt=lim||(typeof d.target==='function'?d.target(c):d.target);
+  E.timer.textContent=(el/1000).toFixed(2)+'s';
+  E.timer.style.color=el<tgt*.6?'var(--green)':el<tgt?'var(--yellow)':'var(--red)';
+  if(S.sprint){
+    const left=S.sprint.end-now;
+    E.sp.innerHTML=`⚡ 冲刺剩余 <b>${Math.max(0,left/1000).toFixed(1)}s</b> · 答对 <b>${S.sprint.ok}</b> / ${S.sprint.n}`;
+    if(left<=0)return finishSprint();
+  }
+  if(lim){E.fill.style.width=Math.min(100,el/lim*100)+'%';if(el>=lim)return submit(true)}
+  S.raf=requestAnimationFrame(tick);
+}
+function submit(timeout=false){
+  if(S.phase!=='answering')return;
+  const raw=E.ans.value.trim().replace(/[,，]/g,'.').replace(/[−–—]/g,'-').replace(/^\$/,'');
+  const v=raw===''?NaN:Number(raw);
+  if(!timeout&&!Number.isFinite(v)){E.ans.classList.remove('shake');void E.ans.offsetWidth;E.ans.classList.add('shake');return}
+  cancelAnimationFrame(S.raf);
+  const ms=Math.round(performance.now()-S.t0),d=DR[S.drill],c=CFG[S.drill],q=S.q;
+  const res=Number.isFinite(v)?d.check(q,v):{ok:false,note:''};
+  const ok=res.ok&&!timeout;
+  S.phase='feedback';E.ans.readOnly=true;E.ans.classList.add(ok?'ok':'bad');E.go.textContent='下一题';
+  const all=getRec(S.drill);all.push({ts:Date.now(),day:dayKey(),tag:d.tag(c,q),ok,ms});
+  if(all.length>20000)all.splice(0,all.length-20000);
+  store.set('rec.'+S.drill,all);
+  const ss=SESS[S.drill];ss.r.push({ok,ms});ss.streak=ok?ss.streak+1:0;ss.best=Math.max(ss.best,ss.streak);renderSess();
+  if(S.sprint){S.sprint.n++;if(ok){S.sprint.ok++;S.sprint.ms.push(ms)}}
+  const head=timeout?'<span class=bad>⏱ 超时</span>':ok?'<span class=ok>✓ 正确</span>':'<span class=bad>✗ 错误</span>';
+  E.fb.innerHTML=`<div class=fbh>${head} <span class=muted style="font-size:15px">${secs(ms)}</span></div><div>答案 <b class=px>${d.show(q)}</b>${Number.isFinite(v)?` · 你答 <span class=px>${raw}</span>`:''}${res.note?` · <span class=muted>${res.note}</span>`:''}</div>${d.reveal(q,c)}`;
+  if(d.after)d.after(q,c,E.stage);
+  if(S.sprint)S.autoT=setTimeout(next,ok?250:1300);
+  else if(ok&&c.auto==='1')S.autoT=setTimeout(next,700);
+}
+
+function renderSettings(){
+  const d=DR[S.drill],c=CFG[S.drill];
+  E.set.innerHTML=d.settings.map(s=>`<label for="s_${s.k}">${s.label}</label><select id="s_${s.k}" data-k="${s.k}">${s.opts.map(([v,l])=>`<option value="${v}"${c[s.k]===v?' selected':''}>${l}</option>`).join('')}</select>`).join('');
+  E.hint.textContent=d.hint;
+}
+function renderSess(){
+  const s=SESS[S.drill],r=s.r,ok=r.filter(x=>x.ok);
+  E.sess.innerHTML=`<div class=sessh><span><b>本轮</b> ${r.length} 题 · 正确率 ${r.length?pct(ok.length/r.length):'—'} · 中位(答对) ${secs(median(ok.map(x=>x.ms)))}</span><button class=link id=rs>重置</button></div>`
+    +`<div class=muted style="margin-top:4px">连对 ${s.streak} · 最佳连对 ${s.best}</div>`
+    +`<div class=chips>${r.slice(-24).map(x=>`<span class="chip ${x.ok?'ok':'bad'}">${(x.ms/1000).toFixed(1)}</span>`).join('')}</div>`;
+}
+function renderStats(){
+  let h='';
+  for(const k in DR){
+    const all=getRec(k),tags=[...new Set(all.map(r=>r.tag))].sort(),f=S.sf[k]||'',recs=f?all.filter(r=>r.tag===f):all;
+    const by={};recs.forEach(r=>(by[r.day]||(by[r.day]=[])).push(r));
+    const days=Object.keys(by).sort().reverse().slice(0,14);
+    const row=(lab,rs)=>{const okms=rs.filter(r=>r.ok).map(r=>r.ms);return `<tr><td>${lab}</td><td>${rs.length}</td><td>${pct(okms.length/rs.length)}</td><td>${secs(median(okms))}</td><td>${okms.length?secs(Math.min(...okms)):'—'}</td></tr>`};
+    h+=`<div class=card><div class=sth><h3>${DR[k].title}</h3><select data-sf="${k}"><option value="">全部配置</option>${tags.map(t=>`<option${t===f?' selected':''}>${t}</option>`).join('')}</select></div>`;
+    h+=recs.length?`<table class=st><thead><tr><th>日期</th><th>题数</th><th>正确率</th><th>中位用时(答对)</th><th>最快</th></tr></thead><tbody>${days.map(d=>row(d,by[d])).join('')}${row('<b>累计</b>',recs)}</tbody></table>`:'<p class=muted>还没有记录</p>';
+    const sp=store.get('sprint.'+k,[]);
+    if(sp.length){
+      const g={};sp.forEach(x=>(g[x.label]||(g[x.label]=[])).push(x));
+      h+=`<h4>60 秒冲刺</h4><table class=st><thead><tr><th>配置</th><th>次数</th><th>最佳</th><th>最近</th><th>近 5 次平均</th></tr></thead><tbody>${Object.entries(g).map(([lab,xs])=>{const l5=xs.slice(-5);return `<tr><td>${lab}</td><td>${xs.length}</td><td>${Math.max(...xs.map(x=>x.ok))}</td><td>${xs[xs.length-1].ok}</td><td>${(sum(l5,x=>x.ok)/l5.length).toFixed(1)}</td></tr>`}).join('')}</tbody></table>`;
+    }
+    h+='</div>';
+  }
+  h+=`<div><button class="btn ghost" id=clr style="padding:8px 14px">清除所有记录</button> <span class=muted>记录只保存在这个浏览器（localStorage）</span></div>`;
+  E.statsView.innerHTML=h;
+}
+
+function go(k){
+  if(!DR[k]&&k!=='stats')k='dist';
+  clearTimers();S.sprint=null;S.phase='idle';
+  [...E.nav.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  if(k==='stats'){E.drillView.hidden=true;E.statsView.hidden=false;renderStats();return}
+  E.drillView.hidden=false;E.statsView.hidden=true;
+  S.drill=k;store.set('drill',k);renderSettings();renderSess();next();
+}
+function onKey(e){
+  if(E.drillView.hidden||e.target.tagName==='SELECT')return;
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(S.phase==='answering')submit();
+    else if(S.phase==='feedback')next();
+    else if(S.phase==='ready'||(S.phase==='done'&&performance.now()-S.doneAt>900))next(true);
+  } else if(e.key==='Escape'){
+    e.preventDefault();
+    if(S.phase==='answering'||S.phase==='streaming'||S.phase==='feedback')next();
+  } else if(S.phase==='feedback'&&/^[0-9.\-]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+    next();   // typing the next answer skips the explanation
+  }
+}
+function init(){
+  E={stage:$('#stage'),q:$('#q'),ans:$('#ans'),go:$('#go'),skip:$('#skip'),timer:$('#timer'),bar:$('#bar'),fill:$('#bar i'),sp:$('#sp'),fb:$('#fb'),sess:$('#sess'),set:$('#set'),hint:$('#hint'),drillView:$('#drillView'),statsView:$('#statsView'),nav:$('#nav')};
+  for(const k in DR){
+    CFG[k]={...DR[k].defaults,...store.get('cfg.'+k,{})};SESS[k]={r:[],streak:0,best:0};
+    DR[k].settings.forEach(s=>{if(!s.opts.some(o=>o[0]===CFG[k][s.k]))CFG[k][s.k]=DR[k].defaults[s.k]});
+  }
+  E.nav.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)};
+  E.go.onclick=()=>{
+    if(S.phase==='answering')submit();else if(S.phase==='feedback')next();else if(S.phase==='ready'||S.phase==='done')next(true);
+    E.ans.focus();
+  };
+  E.skip.onclick=()=>{if(S.phase!=='ready'&&S.phase!=='done')next();E.ans.focus()};
+  E.set.onchange=e=>{const k=e.target.dataset.k;if(!k)return;CFG[S.drill][k]=e.target.value;store.set('cfg.'+S.drill,CFG[S.drill]);clearTimers();S.sprint=null;S.phase='idle';next()};
+  E.sess.onclick=e=>{if(e.target.id==='rs'){SESS[S.drill]={r:[],streak:0,best:0};renderSess();E.ans.focus()}};
+  E.statsView.onchange=e=>{const k=e.target.dataset.sf;if(k){S.sf[k]=e.target.value;renderStats()}};
+  E.statsView.onclick=e=>{if(e.target.id==='clr'&&confirm('清除所有训练记录和冲刺成绩？')){for(const k in DR){store.set('rec.'+k,[]);store.set('sprint.'+k,[]);REC[k]=[]}renderStats()}};
+  document.addEventListener('keydown',onKey);
+  go(store.get('drill','dist'));
+}
+if(typeof window!=='undefined'&&typeof document!=='undefined')init();
+</script>
+</body>
+</html>
